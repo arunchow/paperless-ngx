@@ -125,3 +125,41 @@ body:
         - Review diff to confirm the targeted responsibility was extracted.
     validations:
       required: true
+      - type: dropdown
+    id: estimated_scope
+    attributes:
+      label: "8. Estimated Scope"
+      description: "Estimate the implementation effort."
+      options:
+        - "Small"
+        - "Medium"
+        - "Large"
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope_justification
+    attributes:
+      label: "Scope Justification"
+      description: "Explain the scope estimate. Medium is approximately 30–60 minutes of focused coding."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: "Priority"
+      options:
+        - "P1 — High"
+        - "P2 — Medium"
+        - "P3 — Low"
+    validations:
+      required: true
+
+  - type: textarea
+    id: priority_rationale
+    attributes:
+      label: "Priority Rationale"
+      description: "Explain the maintenance impact and regression risk supporting this priority."
+    validations:
+      required: true
