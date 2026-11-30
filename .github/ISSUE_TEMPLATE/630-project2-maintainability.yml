@@ -1,0 +1,127 @@
+name: "CSCI 630 Project 2 — Maintainability Improvement"
+description: "Create an evidence-based, scoped maintainability issue for Project 2, Part 2."
+title: "630:P2 "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## CSCI 630 — Project 2 Maintainability Backlog
+        **Required title:** `630:P2 [SonarQube] <specific improvement>`, `630:P2 [ChatGPT] <specific improvement>`, or `630:P2 [Both] <specific improvement>`.
+
+        The source dropdown below does **not** automatically update the title. Enter the matching source tag manually.
+        Create one issue per independently useful, validated improvement. Prefer a 30–60 minute Medium scope; split oversized proposals by cohesive responsibility.
+
+  - type: input
+    id: finding_ids
+    attributes:
+      label: "Finding ID(s)"
+      description: "Trace this issue to your analysis register."
+      placeholder: "AI-001; SQ-006; or AI-002 + SQ-012"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: finding_source
+    attributes:
+      label: "Finding Source"
+      description: "Match this selection to the required tag in the issue title. Select Both only when both tools reported the same underlying concern."
+      options:
+        - "SonarQube"
+        - "ChatGPT"
+        - "Both"
+    validations:
+      required: true
+
+  - type: textarea
+    id: smell_summary
+    attributes:
+      label: "1. Smell Summary"
+      description: "In 1–3 sentences, identify the smell and what is problematic about the current code."
+      placeholder: "The method contains inline PDF-recovery logic alongside ingestion orchestration, increasing its responsibilities."
+    validations:
+      required: true
+
+  - type: textarea
+    id: location
+    attributes:
+      label: "2. Location"
+      description: "Provide the repository-relative path, class, method, and approximate line range or identifiable code region."
+      placeholder: |
+        File: src/documents/consumer.py
+        Class: <class name>
+        Method: run()
+        Region: PDF recovery block (approx. lines 428–458; verify against dev)
+    validations:
+      required: true
+
+  - type: textarea
+    id: tool_evidence
+    attributes:
+      label: "3. Tool Evidence"
+      description: "Provide only applicable tool evidence; distinguish tool output from your own source-code validation."
+      placeholder: |
+        SonarQube (if applicable):
+        - Rule name / key:
+        - Severity / branch / status:
+        - Issue URL or screenshot reference:
+        - Exact affected code:
+
+        EDU ChatGPT (if applicable):
+        - Prompt/context supplied (brief summary):
+        - Analyzer conclusion (paraphrase):
+        - Evidence reference:
+
+        Independent source validation:
+        - Code observed:
+        - Why the concern is valid:
+
+        Comparison (if checked):
+        - Matching SonarQube finding, or no matching finding under stated filters:
+    validations:
+      required: true
+
+  - type: textarea
+    id: maintenance_impact
+    attributes:
+      label: "4. Maintenance Impact"
+      description: "Explain concrete consequences for readability, cohesion, coupling, change risk, or testability."
+      placeholder: "A developer changing PDF recovery must inspect the larger ingestion workflow, increasing review and regression risk."
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: "5. Acceptance Criteria"
+      description: "List observable, reviewable outcomes. Use checkboxes for each criterion."
+      placeholder: |
+        - [ ] Extract the identified logic into a focused, named helper.
+        - [ ] Preserve existing input/output behavior and error handling.
+        - [ ] Relevant existing tests pass.
+    validations:
+      required: true
+
+  - type: textarea
+    id: constraints
+    attributes:
+      label: "6. Non-Goals / Constraints"
+      description: "Define what this issue will not change, and important invariants to preserve."
+      placeholder: |
+        - No externally visible behavior change intended.
+        - Do not redesign unrelated components.
+        - Preserve transaction boundaries and public interfaces.
+    validations:
+      required: true
+
+  - type: textarea
+    id: verification
+    attributes:
+      label: "7. Verification Approach"
+      description: "Specify tests, manual checks, and measurable code-structure checks."
+      placeholder: |
+        - Run relevant unit/integration tests (name commands or test modules if known).
+        - Verify success and failure paths remain unchanged.
+        - Review diff to confirm the targeted responsibility was extracted.
+    validations:
+      required: true
