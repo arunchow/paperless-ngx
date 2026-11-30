@@ -125,7 +125,8 @@ body:
         - Review diff to confirm the targeted responsibility was extracted.
     validations:
       required: true
-      - type: dropdown
+
+  - type: dropdown
     id: estimated_scope
     attributes:
       label: "8. Estimated Scope"
