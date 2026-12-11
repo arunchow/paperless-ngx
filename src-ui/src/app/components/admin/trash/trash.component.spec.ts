@@ -224,4 +224,24 @@ describe('TrashComponent', () => {
       component.getDaysRemaining({ deleted_at: tenDaysAgo })
     ).toBeGreaterThan(0) // 10 days ago but depends on month
   })
+
+  // Regression test for Issue #13: valid table-header semantics
+  it('should render valid row headers in the trash table', () => {
+    component.documentsInTrash.set(documentsInTrash)
+    fixture.detectChanges()
+
+    const rows = fixture.debugElement.queryAll(
+      By.css('tbody tr.data-row')
+    )
+
+    expect(rows.length).toBe(documentsInTrash.length)
+
+    rows.forEach((row) => {
+      expect(row.queryAll(By.css('td[scope]')).length).toBe(0)
+
+      expect(
+        row.queryAll(By.css('th[scope="row"]')).length
+      ).toBe(1)
+    })
+  })
 })
