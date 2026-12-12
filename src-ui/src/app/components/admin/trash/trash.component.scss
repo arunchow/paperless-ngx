@@ -4,6 +4,7 @@
 }
 
 tbody tr:last-child td,
+tbody tr:last-child th,
 table:not(:has(tbody tr)) thead th {
   border-bottom: none;
 }
