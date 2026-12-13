@@ -154,6 +154,35 @@ describe('MailComponent', () => {
     fixture.detectChanges()
   }
 
+  it('should render unique mobile dropdown IDs with matching accessibility references', () => {
+    completeSetup()
+
+    const root = fixture.nativeElement as HTMLElement
+    const toggles = Array.from(
+      root.querySelectorAll<HTMLButtonElement>(
+        '.btn-group.d-block.d-sm-none button.dropdown-toggle'
+      )
+    )
+
+    const expectedIds = [
+      ...mailAccounts.map((account) => `mail-account-actions-${account.id}`),
+      ...mailRules.map((rule) => `mail-rule-actions-${rule.id}`),
+    ]
+
+    const actualIds = toggles.map((toggle) => toggle.id)
+
+    expect(toggles).toHaveLength(expectedIds.length)
+    expect(new Set(actualIds).size).toBe(expectedIds.length)
+    expect(actualIds.sort()).toEqual(expectedIds.sort())
+
+    toggles.forEach((toggle) => {
+      const menu = toggle.parentElement.querySelector('.dropdown-menu')
+
+      expect(menu).not.toBeNull()
+      expect(menu.getAttribute('aria-labelledby')).toBe(toggle.id)
+    })
+  })
+
   it('should show errors on load if load mailAccounts failure', () => {
     const toastErrorSpy = jest.spyOn(toastService, 'showError')
     jest.spyOn(mailAccountService, 'getCached').mockReturnValue(of(null))
