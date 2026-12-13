@@ -31,6 +31,7 @@ from documents.parsers import ParseError
 from documents.plugins.helpers import ProgressStatusOptions
 from documents.tasks import sanity_check
 from documents.tests.utils import GetConsumerMixin
+from documents.utils import compute_checksum
 from paperless_mail.models import MailRule
 from paperless_testing.assertions import FileSystemAssertsMixin
 from paperless_testing.dirs import DirectoriesMixin
@@ -226,7 +227,8 @@ class TestConsumer(
         TIME_ZONE="America/Chicago",
         ARCHIVE_FILE_GENERATION="always",
     )
-    def testNormalOperation(self) -> None:
+    @mock.patch("documents.consumer.run_subprocess")
+    def testNormalOperation(self, mock_subprocess) -> None:
         filename = self.get_test_file()
 
         # Get the local time, as an aware datetime
@@ -267,6 +269,9 @@ class TestConsumer(
         )
 
         self.assertIsNotFile(filename)
+
+        # Ordinary PDFs must not trigger PDF recovery.
+        mock_subprocess.assert_not_called()
 
         self._assert_first_last_send_progress()
 
@@ -1173,6 +1178,116 @@ class TestConsumer(
             self.assertEqual(command[0], "qpdf")
             self.assertEqual(command[1], "--replace-input")
 
+    @override_settings(ARCHIVE_FILE_GENERATION="always")
+    @mock.patch("documents.consumer.get_parser_registry")
+    @mock.patch("documents.consumer.run_subprocess")
+    def test_pdf_recovery_preserves_original(
+        self,
+        mock_subprocess,
+        mock_registry,
+    ) -> None:
+        mock_registry.return_value.get_parser_for_file.return_value = CopyParser
+
+        filename = settings.CONSUMPTION_DIR / "invalid_pdf.pdf"
+
+        shutil.copy(
+            Path(__file__).parent / "samples" / "invalid_pdf.pdf",
+            filename,
+        )
+
+        original_bytes = filename.read_bytes()
+        original_checksum = compute_checksum(filename)
+        recovered_bytes = SIMPLE_DIGITAL_PDF.read_bytes()
+
+        self.assertNotEqual(original_bytes, recovered_bytes)
+
+        def simulate_qpdf(command, **kwargs):
+            shutil.copy(SIMPLE_DIGITAL_PDF, Path(command[2]))
+
+        mock_subprocess.side_effect = simulate_qpdf
+
+        with self.get_consumer(filename) as consumer:
+            with mock.patch(
+                "documents.consumer.magic.from_file",
+                side_effect=[
+                    "application/octet-stream",
+                    "application/pdf",
+                ],
+            ) as mock_magic:
+                consumer.run()
+
+            mock_subprocess.assert_called_once()
+            command = mock_subprocess.call_args.args[0]
+
+            self.assertEqual(command[0], "qpdf")
+            self.assertEqual(command[1], "--replace-input")
+            self.assertEqual(command[2], consumer.working_copy)
+
+            self.assertEqual(mock_magic.call_count, 2)
+
+        document = Document.objects.get()
+
+        self.assertEqual(document.mime_type, "application/pdf")
+        self.assertEqual(document.source_path.read_bytes(), original_bytes)
+        self.assertEqual(document.checksum, original_checksum)
+        self.assertEqual(document.archive_path.read_bytes(), recovered_bytes)
+
+        self.assertEqual(
+            mock_registry.return_value.get_parser_for_file.call_args.args[0],
+            "application/pdf",
+        )
+
+        self.assertIsNotFile(filename)
+        self._assert_first_last_send_progress()
+    @mock.patch("documents.consumer.get_parser_registry")
+    @mock.patch("documents.consumer.run_subprocess")
+    def test_pdf_recovery_handles_qpdf_failure(
+        self,
+        mock_subprocess,
+        mock_registry,
+    ) -> None:
+        mock_registry.return_value.get_parser_for_file.return_value = None
+
+        mock_subprocess.side_effect = RuntimeError(
+            "Simulated qpdf failure",
+        )
+
+        filename = settings.CONSUMPTION_DIR / "invalid_pdf.pdf"
+
+        shutil.copy(
+            Path(__file__).parent / "samples" / "invalid_pdf.pdf",
+            filename,
+        )
+
+        original_bytes = filename.read_bytes()
+
+        with self.get_consumer(filename) as consumer:
+            with self.assertLogs(
+                "paperless.consumer",
+                level="ERROR",
+            ) as captured_logs:
+                with self.assertRaises(ConsumerError):
+                    consumer.run()
+
+            mock_subprocess.assert_called_once()
+
+            self.assertIsNone(consumer.unmodified_original)
+
+        self.assertTrue(
+            any(
+                "Error attempting to clean PDF: Simulated qpdf failure"
+                in message
+                for message in captured_logs.output
+            ),
+        )
+
+        self.assertEqual(
+            mock_registry.return_value.get_parser_for_file.call_args.args[0],
+            "application/octet-stream",
+        )
+
+        self.assertEqual(Document.objects.count(), 0)
+        self.assertEqual(filename.read_bytes(), original_bytes)
     @mock.patch("paperless_mail.models.MailRule.objects.get")
     @mock.patch("paperless.parsers.mail.MailDocumentParser.get_thumbnail")
     @mock.patch("paperless.parsers.mail.MailDocumentParser.parse")

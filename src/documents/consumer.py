@@ -402,6 +402,42 @@ class ConsumerPlugin(
                 exception=e,
             )
 
+    def _recover_pdf_if_needed(self, mime_type: str, tmpdir: str) -> str:
+        """Attempt PDF recovery for eligible MIME-type mismatches."""
+        if (
+            Path(self.filename).suffix.lower() == ".pdf"
+            and mime_type in settings.CONSUMER_PDF_RECOVERABLE_MIME_TYPES
+        ):
+            try:
+                # The file might be a pdf, but the mime type is wrong.
+                # Try to clean with qpdf
+                self.log.debug(
+                    "Detected possible PDF with wrong mime type, trying to clean with qpdf",
+                )
+                run_subprocess(
+                    [
+                        "qpdf",
+                        "--replace-input",
+                        self.working_copy,
+                    ],
+                    logger=self.log,
+                )
+                mime_type = magic.from_file(self.working_copy, mime=True)
+                self.log.debug(f"Detected mime type after qpdf: {mime_type}")
+                # Save the original file for later
+                self.unmodified_original = (
+                    Path(tmpdir) / Path("uo") / Path(self.filename)
+                )
+                self.unmodified_original.parent.mkdir(exist_ok=True)
+                copy_file_with_basic_stats(
+                    self.input_doc.original_file,
+                    self.unmodified_original,
+                )
+            except Exception as e:
+                self.log.error(f"Error attempting to clean PDF: {e}")
+
+        return mime_type
+
     def run(self) -> "ConsumeFileSuccessResult":
         """
         Return the document object if it was successfully created.
@@ -425,37 +461,7 @@ class ConsumerPlugin(
 
             self.log.debug(f"Detected mime type: {mime_type}")
 
-            if (
-                Path(self.filename).suffix.lower() == ".pdf"
-                and mime_type in settings.CONSUMER_PDF_RECOVERABLE_MIME_TYPES
-            ):
-                try:
-                    # The file might be a pdf, but the mime type is wrong.
-                    # Try to clean with qpdf
-                    self.log.debug(
-                        "Detected possible PDF with wrong mime type, trying to clean with qpdf",
-                    )
-                    run_subprocess(
-                        [
-                            "qpdf",
-                            "--replace-input",
-                            self.working_copy,
-                        ],
-                        logger=self.log,
-                    )
-                    mime_type = magic.from_file(self.working_copy, mime=True)
-                    self.log.debug(f"Detected mime type after qpdf: {mime_type}")
-                    # Save the original file for later
-                    self.unmodified_original = (
-                        Path(tmpdir) / Path("uo") / Path(self.filename)
-                    )
-                    self.unmodified_original.parent.mkdir(exist_ok=True)
-                    copy_file_with_basic_stats(
-                        self.input_doc.original_file,
-                        self.unmodified_original,
-                    )
-                except Exception as e:
-                    self.log.error(f"Error attempting to clean PDF: {e}")
+            mime_type = self._recover_pdf_if_needed(mime_type, tmpdir)
 
             # Workflows have already run at this point, so the metadata knows
             # whether this document was singled out for remote OCR
