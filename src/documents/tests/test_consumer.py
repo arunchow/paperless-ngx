@@ -1239,6 +1239,7 @@ class TestConsumer(
 
         self.assertIsNotFile(filename)
         self._assert_first_last_send_progress()
+
     @mock.patch("documents.consumer.get_parser_registry")
     @mock.patch("documents.consumer.run_subprocess")
     def test_pdf_recovery_handles_qpdf_failure(
@@ -1288,6 +1289,7 @@ class TestConsumer(
 
         self.assertEqual(Document.objects.count(), 0)
         self.assertEqual(filename.read_bytes(), original_bytes)
+
     @mock.patch("paperless_mail.models.MailRule.objects.get")
     @mock.patch("paperless.parsers.mail.MailDocumentParser.get_thumbnail")
     @mock.patch("paperless.parsers.mail.MailDocumentParser.parse")
