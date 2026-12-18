@@ -1,0 +1,294 @@
+name: "CSCI 630 Project 3 — Design Anti-Pattern"
+description: "Create an evidence-based design-level refactoring proposal for Project 3."
+title: "630:P3 "
+labels: []
+assignees:
+  - arunchow
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## CSCI 630 — Project 3 Design Refactoring Backlog
+
+        Required title format:
+
+        `630:P3 [Anti-Pattern] <focused improvement using Design Pattern>`
+
+        The title must identify both the anti-pattern and the proposed design pattern.
+
+        Create one issue per independently justified design improvement.
+        Prefer focused Medium-scope refactoring proposals.
+
+        This issue represents proposed future maintenance work,
+        not a completed implementation.
+
+  - type: input
+    id: finding_id
+    attributes:
+      label: "Finding ID"
+      description: "Trace this issue to the Project 3 findings register."
+      placeholder: "FIN-003"
+    validations:
+      required: true
+
+  - type: textarea
+    id: antipattern_summary
+    attributes:
+      label: "1. Anti-Pattern Summary"
+      description: "Describe the design problem and problematic structure in 1–3 sentences."
+      placeholder: |
+        Describe the structural maintenance problem.
+        Explain why it extends beyond an ordinary code smell.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: antipattern_classification
+    attributes:
+      label: "2. Anti-Pattern Classification"
+      description: "Identify the primary design-level anti-pattern."
+      options:
+        - "God Class"
+        - "God Component"
+        - "Centralized Conditional Dispatch"
+        - "Tight Coupling"
+        - "Distributed Lifecycle State Management"
+        - "Shotgun Surgery"
+        - "Global State Overuse"
+        - "Other — Explain in Summary"
+    validations:
+      required: true
+
+  - type: textarea
+    id: location
+    attributes:
+      label: "3. Location"
+      description: "Identify the precise repository location."
+      placeholder: |
+        Subsystem:
+        File path(s):
+        Class(es):
+        Method(s) / Function(s):
+        Approximate line range(s):
+        Repository baseline commit:
+        Permanent source link(s):
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: "4. Evidence"
+      description: "Provide concrete structural evidence supporting the anti-pattern classification."
+      placeholder: |
+        Observed code structure:
+
+        Structural measurements:
+
+        Responsibility or dependency relationships:
+
+        Selected source excerpts or screenshots:
+
+        Relevant existing test evidence:
+
+        Related Project 1 or Project 2 findings:
+
+        Explain why this is a design-level problem.
+    validations:
+      required: true
+
+  - type: textarea
+    id: maintenance_impact
+    attributes:
+      label: "5. Maintenance Impact"
+      description: "Explain realistic consequences for future maintenance."
+      placeholder: |
+        Cohesion and responsibility ownership:
+
+        Coupling and dependency complexity:
+
+        Change and regression risk:
+
+        Testability:
+
+        Extensibility:
+
+        Practical future maintenance consequences:
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposed_design_pattern
+    attributes:
+      label: "6. Proposed Design Pattern"
+      description: "Identify the primary pattern, its category and architectural justification."
+      placeholder: |
+        Pattern:
+
+        Category: Creational / Structural / Behavioral
+
+        Why the pattern fits:
+
+        Design pressure addressed:
+
+        Why it is preferable to the existing structure:
+
+        Expected maintainability improvement:
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives_considered
+    attributes:
+      label: "7. Alternatives Considered"
+      description: "Evaluate at least one reasonable alternative and explain the tradeoffs."
+      placeholder: |
+        Alternative 1:
+        Advantages:
+        Limitations:
+
+        Alternative 2 (if applicable):
+        Advantages:
+        Limitations:
+
+        Preferred approach and justification:
+
+        Explain why additional abstraction is justified.
+    validations:
+      required: true
+
+  - type: textarea
+    id: refactoring_direction
+    attributes:
+      label: "8. Refactoring Direction"
+      description: "Describe the proposed structural change without implementing it."
+      placeholder: |
+        As-Is structure:
+
+        Proposed To-Be structure:
+
+        Responsibilities to be moved:
+
+        New abstraction or collaboration:
+
+        Dependencies to be simplified:
+
+        Existing helpers to be reused:
+
+        Focused implementation boundary:
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: "9. Acceptance Criteria"
+      description: "Provide specific, observable and reviewable outcomes."
+      placeholder: |
+        - [ ] AC01 — Establish the proposed responsibility boundary.
+        - [ ] AC02 — Remove the targeted structural dependency.
+        - [ ] AC03 — Preserve existing application behavior.
+        - [ ] AC04 — Preserve relevant failure behavior.
+        - [ ] AC05 — Relevant regression tests pass.
+    validations:
+      required: true
+
+  - type: textarea
+    id: non_goals_constraints
+    attributes:
+      label: "10. Non-Goals / Constraints"
+      description: "Define implementation boundaries and invariants."
+      placeholder: |
+        - No intended externally visible behavior change.
+        - Preserve relevant public interfaces.
+        - Preserve ordering, permissions and failure behavior.
+        - Reuse existing architectural abstractions.
+        - Do not redesign unrelated subsystems.
+        - Broader architectural cleanup is outside scope.
+    validations:
+      required: true
+
+  - type: textarea
+    id: verification_approach
+    attributes:
+      label: "11. Suggested Verification Approach"
+      description: "Explain how a future implementer should verify structural and behavioral preservation."
+      placeholder: |
+        Existing regression tests:
+
+        Additional focused tests:
+
+        Structural verification:
+
+        Build or static-analysis checks:
+
+        Manual verification, if applicable:
+
+        Expected evidence for future implementation review:
+    validations:
+      required: true
+
+  - type: dropdown
+    id: estimated_scope
+    attributes:
+      label: "12. Estimated Scope"
+      description: "Prefer focused Medium-scope proposals targeting approximately 30–90 minutes."
+      options:
+        - "Small"
+        - "Medium"
+        - "Large"
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope_justification
+    attributes:
+      label: "Scope Justification"
+      description: "Explain the estimated effort and implementation boundaries."
+      placeholder: |
+        Estimated implementation time:
+
+        Included responsibilities:
+
+        Excluded responsibilities:
+
+        Implementation risks:
+
+        Estimation confidence:
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: "13. Priority"
+      description: "Select the priority supported by the engineering assessment."
+      options:
+        - "High"
+        - "Medium"
+        - "Low"
+    validations:
+      required: true
+
+  - type: textarea
+    id: priority_justification
+    attributes:
+      label: "Priority Justification"
+      description: "Explain the prioritization score and maintenance rationale."
+      placeholder: |
+        Weighted prioritization score: __ / 100
+
+        Maintenance impact:
+
+        Regression risk:
+
+        Expected maintainability value:
+
+        Implementation feasibility:
+
+        Related issues or dependencies:
+
+        Recommended implementation sequence:
+    validations:
+      required: true
